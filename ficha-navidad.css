@@ -10,3 +10,12 @@
 #ecm-ficha-navidad .ecm-nav-percent{color:#ffe19a;font-size:13px;font-weight:800;margin-top:3px}
 .product-vip__price .product-vip__off{white-space:nowrap!important;flex-shrink:0;background:#f4ce32!important;color:#17271e!important;border:0!important;border-radius:5px;padding:5px 8px;font-weight:800;line-height:1.2}
 @media(max-width:767px){.product-vip__title{font-size:clamp(22px,5.8vw,28px)!important;line-height:1.25!important}.product-vip__price{flex-wrap:wrap;gap:6px}.product-vip__price .product-vip__off{font-size:12px!important}}
+
+/* Hide only the native transfer row while the replacement is active. */
+.product-vip__show-payment-offers-discount.ecm-nav-transfer-hidden{display:none!important}
+#ecm-ficha-navidad{padding:10px 9px}
+#ecm-ficha-navidad .ecm-nav-transfer{padding:8px 6px;margin-top:7px}
+#ecm-ficha-navidad .ecm-nav-saving{margin:3px 0}
+#ecm-ficha-navidad .ecm-nav-total{margin-top:4px;padding-top:4px}
+#ecm-ficha-navidad .ecm-nav-date{margin-top:7px;padding-top:5px}
+@media(max-width:480px){#ecm-ficha-navidad{padding:8px 6px}#ecm-ficha-navidad .ecm-nav-transfer{padding:7px 5px}}

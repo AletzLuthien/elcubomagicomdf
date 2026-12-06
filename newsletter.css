@@ -9,3 +9,6 @@
 #ecm-newsletter-popup h2{margin-top:5px}
 body.ecmn-newsletter-open .chat{visibility:hidden!important;pointer-events:none!important}
 @media(max-width:600px){#ecm-newsletter-popup{left:0;right:0;margin-inline:auto;width:calc(100% - 24px);max-width:340px;bottom:12px;padding:12px 14px}#ecm-newsletter-popup .ecmn-brand img{height:68px;max-width:145px}#ecm-newsletter-popup h2{margin-top:4px}#ecm-newsletter-popup .ecmn-head{gap:8px}}
+
+#ecmn-launcher{position:fixed;left:14px;bottom:18px;z-index:850;border:1px solid #f4ce32;border-radius:30px;background:#16271e;color:#fff;padding:10px 15px;font:700 13px/1.4 inherit;font-family:inherit;font-size:13px;font-weight:700;box-shadow:0 3px 12px #0003;cursor:pointer;max-width:calc(100vw - 100px)}
+@media(max-width:600px){#ecmn-launcher{bottom:calc(14px + env(safe-area-inset-bottom,0px));left:12px}}

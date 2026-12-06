@@ -31,3 +31,36 @@ function update(){
 function init(){let queued=false;const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;update();});}};update();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});setInterval(update,1000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
+
+/* V4: move WhatsApp only when its normal position overlaps the purchase button. */
+(function(){
+ 'use strict';
+ function init(){
+  const mobile=window.matchMedia('(max-width:767px)');
+  let queued=false, previous=null;
+  function update(){
+   queued=false;
+   const button=document.querySelector('#add_to_cart-btn');
+   const bubble=document.querySelector('.chat .chat__bubble--whatsapp');
+   const chat=bubble?.closest('.chat');
+   if(previous&&previous!==chat){previous.classList.remove('ecm-mobile-chat');previous.style.removeProperty('--ecm-chat-shift');}
+   previous=chat;
+   if(!chat)return;
+   if(!mobile.matches||!button||!button.getClientRects().length){chat.classList.remove('ecm-mobile-chat');chat.style.removeProperty('--ecm-chat-shift');return;}
+   chat.classList.add('ecm-mobile-chat');
+   const shift=parseFloat(chat.style.getPropertyValue('--ecm-chat-shift'))||0;
+   const r=bubble.getBoundingClientRect(), b=button.getBoundingClientRect();
+   const top=r.top-shift,bottom=r.bottom-shift;
+   const overlap=r.right>b.left&&r.left<b.right&&bottom>b.top-8&&top<b.bottom+8;
+   let next=0;
+   if(overlap){const up=b.top-bottom-12,down=b.bottom-top+12;next=top+up>=8?up:bottom+down<=window.innerHeight-8?down:up;}
+   const value=Math.round(next)+'px';
+   if(chat.style.getPropertyValue('--ecm-chat-shift')!==value)chat.style.setProperty('--ecm-chat-shift',value);
+  }
+  function schedule(){if(!queued){queued=true;requestAnimationFrame(update);}}
+  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
+  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  schedule();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();

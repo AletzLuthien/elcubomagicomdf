@@ -1,0 +1,9 @@
+#cart-sidenav #ecm-envio-gratis{box-sizing:border-box;width:100%;margin:12px 0 16px;padding:14px 12px;border:1px solid #dce7df;border-radius:12px;background:#f7faf7;color:#173b2b;text-align:center;line-height:1.4;overflow-wrap:anywhere;}
+#ecm-envio-gratis .ecm-eg-title{font-size:14px;font-weight:800;color:#176b48;display:flex;align-items:center;justify-content:center;gap:8px;}
+#ecm-envio-gratis .ecm-eg-message{font-size:13px;margin:8px 0 10px;color:#25352c;}
+#ecm-envio-gratis .ecm-eg-track{height:12px;background:#e2e7e3;border-radius:20px;overflow:hidden;}
+#ecm-envio-gratis .ecm-eg-fill{height:100%;width:0;background:#f4ce32;border-radius:20px;transition:width .25s ease;}
+#ecm-envio-gratis.ecm-eg-done .ecm-eg-fill{background:#198754;}
+#ecm-envio-gratis .ecm-eg-labels{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;margin-top:6px;}
+@media(max-width:480px){#cart-sidenav #ecm-envio-gratis{padding:12px 9px;}#ecm-envio-gratis .ecm-eg-title{font-size:13px;}}
+@media(prefers-reduced-motion:reduce){#ecm-envio-gratis .ecm-eg-fill{transition:none;}}

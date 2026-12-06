@@ -22,3 +22,13 @@
  #checkout[data-ecm-checkout="1"] .checkout__fields .uk-grid-small > .uk-grid-margin { margin-top:12px; }
  #checkout[data-ecm-checkout="1"] #search-shipments { padding-inline:8px; }
 }
+#checkout[data-ecm-checkout="1"] :is(.checkout__shipment-result-list-item,.checkout__payment-result-list-item){border:1px solid #dce5df!important;border-radius:12px;margin-bottom:8px;padding:12px!important;background:#fff;box-sizing:border-box;overflow-wrap:anywhere;}
+#checkout[data-ecm-checkout="1"] :is(.checkout__shipment-result-list-item,.checkout__payment-result-list-item):has(input:checked){border-color:#198754!important;box-shadow:inset 0 0 0 1px #198754;background:#f3faf5;}
+#checkout[data-ecm-checkout="1"] :is(.checkout__shipment-result-item-info-title,.checkout__payment-result-item-info-title){font-weight:700;color:#173c2b;}
+#checkout[data-ecm-checkout="1"] :is(.checkout__shipment-result-item-info-description,.checkout__payment-result-item-info-description){font-size:13px;line-height:1.45;}
+#checkout[data-ecm-checkout="1"] :is(.checkout__shipment-result-item-info-wrapper,.checkout__payment-result-item-info-wrapper){min-width:0;}
+#checkout[data-ecm-checkout="1"] :is(#step-1,#step-2){background:#f4ce32;color:#17271e;border-radius:9px;font-weight:800;min-height:48px;white-space:normal;}
+#checkout[data-ecm-checkout="1"] .field__select{font-size:16px;border-radius:8px;}
+#checkout[data-ecm-checkout="1"] .ecm-optional-toggle{display:block;width:100%;text-align:left;border:0;background:none;color:#176b48;font:inherit;font-weight:600;padding:10px 0;cursor:pointer;}
+#checkout[data-ecm-checkout="1"] .ecm-optional-hidden{display:none!important;}
+@media(max-width:639px){#checkout[data-ecm-checkout="1"] .checkout__button-area-right{width:100%;} #checkout[data-ecm-checkout="1"] :is(#step-1,#step-2){width:100%;} #checkout[data-ecm-checkout="1"] :is(.checkout__shipment-result-item-image-wrapper,.checkout__payment-result-item-image-wrapper){max-width:44px;flex-shrink:0;} }

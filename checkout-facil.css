@@ -1,0 +1,24 @@
+/* Checkout Fácil V1 — scoped to the native checkout */
+#checkout[data-ecm-checkout="1"] { --ecm-green:#173c2b; --ecm-yellow:#f4ce32; }
+#checkout[data-ecm-checkout="1"] .checkout__brand-container { padding-block:16px; }
+#checkout[data-ecm-checkout="1"] .checkout__brand-container img { width:110px; max-width:100%; max-height:100px; height:auto; object-fit:contain; }
+#checkout[data-ecm-checkout="1"] .checkout__tabs { border-bottom:1px solid #dce5df; margin-bottom:18px; }
+#checkout[data-ecm-checkout="1"] .checkout__tab { font-weight:700; font-size:13px; min-height:44px; }
+#checkout[data-ecm-checkout="1"] .checkout__tab.uk-active { color:var(--ecm-green); border-bottom:3px solid var(--ecm-yellow); }
+#checkout[data-ecm-checkout="1"] .checkout__fields .field__label { font-weight:600; color:var(--ecm-green); }
+#checkout[data-ecm-checkout="1"] .checkout__fields .field__input { box-sizing:border-box; border-radius:8px; font-size:16px; }
+#checkout[data-ecm-checkout="1"] .checkout__fields .field__input:focus { outline:2px solid #28734f; outline-offset:1px; }
+#checkout[data-ecm-checkout="1"] #search-shipments { background:var(--ecm-yellow); color:#16271e; font-weight:700; border-radius:0 8px 8px 0; }
+#checkout[data-ecm-checkout="1"] #shipment_zip_code { border-radius:8px 0 0 8px; }
+#checkout[data-ecm-checkout="1"] #checkout__side-btn { background:var(--ecm-green); color:white; font-weight:700; border-radius:8px; min-height:44px; }
+#checkout[data-ecm-checkout="1"] .checkout__detail-heading { color:var(--ecm-green); font-weight:700; }
+#checkout[data-ecm-checkout="1"] .checkout__detail-product-info { min-width:0; overflow-wrap:anywhere; }
+#checkout[data-ecm-checkout="1"] .checkout__detail-divider { border-color:#dce5df; }
+@media(max-width: 639px) {
+ #checkout[data-ecm-checkout="1"] .checkout__brand-container { padding-block:10px; }
+ #checkout[data-ecm-checkout="1"] .checkout__brand-container img { width:90px; max-height:80px; }
+ #checkout[data-ecm-checkout="1"] .checkout__tabs { margin-bottom:12px; }
+ #checkout[data-ecm-checkout="1"] .checkout__tab { font-size:12px; }
+ #checkout[data-ecm-checkout="1"] .checkout__fields .uk-grid-small > .uk-grid-margin { margin-top:12px; }
+ #checkout[data-ecm-checkout="1"] #search-shipments { padding-inline:8px; }
+}

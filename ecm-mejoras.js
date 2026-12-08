@@ -19,3 +19,25 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',run,{once:true}); else run();
   window.addEventListener('load',run,{once:true});
 })();
+
+/* ECM 1.3: mejoras conservadoras, sin modificar checkout ni imágenes originales. */
+(() => {
+  'use strict';
+  function run() {
+    if (location.pathname !== '/') return;
+    document.querySelectorAll('.block-composed-images__item-image').forEach(img => {
+      if (!img.hasAttribute('width')) img.setAttribute('width','600');
+      if (!img.hasAttribute('height')) img.setAttribute('height','600');
+    });
+    document.querySelectorAll('.block-carrousel__image').forEach(img => {
+      if (img.getAttribute('src')?.includes('c7b22338f4f4522a02b171d14349876767372d315814d58e660cbf1ecbd8b2ed433790.jpg')) {
+        if (!img.hasAttribute('width')) img.setAttribute('width','1920');
+        if (!img.hasAttribute('height')) img.setAttribute('height','767');
+      }
+    });
+    document.querySelectorAll('footer h5.footer__top__title').forEach(el => {
+      el.setAttribute('role','heading'); el.setAttribute('aria-level','2');
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded',run,{once:true}); else run();
+})();

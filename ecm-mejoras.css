@@ -1,2 +1,6 @@
 /* Contraste de precios anteriores sobre fondo blanco. */
 .block-products-set__product-price del { color: #666 !important; }
+
+/* ECM 1.3: reserva de espacio sin cambiar el ancho del diseño. */
+.block-composed-images__item-image { height: auto; }
+.block-carrousel__image { height: auto; }

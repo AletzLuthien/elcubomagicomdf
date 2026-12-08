@@ -1,4 +1,4 @@
-/* El Cubo Mágico MDF | Envíos 1.0 */
+/* El Cubo Mágico MDF | Envíos 1.1 */
 (() => {
   'use strict';
   const init = () => {
@@ -19,6 +19,11 @@
     const finish = () => { pending = false; clearTimeout(watchdog); status.textContent = ''; };
     const busy = () => btn.disabled || btn.getAttribute('aria-busy') === 'true' || !!btn.querySelector('.uk-spinner,[uk-spinner]');
     const decorate = () => {
+      form.querySelectorAll('.product-vip_shipment-result-list-item').forEach(el => {
+        const title = el.querySelector('.product-vip__shipment-result-item-info-title')?.textContent || '';
+        const kind = /feria/i.test(title) ? 'calendar' : /acordar/i.test(title) ? 'chat' : /taller|retiro/i.test(title) ? 'store' : 'truck';
+        el.dataset.ecmKind = kind;
+      });
       form.querySelectorAll('.product-vip__shipment-result-item-info-price-wrapper').forEach(el => el.classList.toggle('ecm-free', /^gratis$/i.test(el.textContent.trim())));
     };
     const results = form.querySelector('.product-vip__shipping-results');

@@ -1,4 +1,4 @@
-/* El Cubo Mágico MDF | Envíos 1.0 */
+/* El Cubo Mágico MDF | Envíos 1.1 */
 #shipment_cost-form { padding:16px; border:1px solid #dce5dc; border-radius:16px; background:#fff; box-sizing:border-box; }
 #shipment_cost-form .product-vip__shipment-cost-title {font-size:17px;font-weight:700;color:#246638!important;margin-bottom:12px;}
 #shipment_cost-form #shipment_cost-cp {min-height:44px;border:1px solid #aab9ad;border-radius:9px 0 0 9px!important;background:#fff;color:#222;}
@@ -17,3 +17,17 @@
 #shipment_cost-form .ecm-envios-status {font-size:12px;color:#526357;margin:5px 0 0;}
 #shipment_cost-form .ecm-envios-status:empty {display:none;}
 @media(max-width:480px){#shipment_cost-form{padding:12px;}#shipment_cost-form .product-vip_shipment-result-list-item{padding:10px!important;}#shipment_cost-form #shipment_cost-cp{font-size:16px;}}
+
+#shipment_cost-form .product-vip__shipment-result-group-title {margin:8px 0 6px;}
+#shipment_cost-form .product-vip__shipping-results > .uk-grid-margin {margin-top:12px!important;}
+#shipment_cost-form .product-vip_shipment-result-list-item {padding:10px!important;margin-bottom:6px!important;}
+#shipment_cost-form .product-vip__shipment-result-item-info-price-wrapper {font-size:20px;font-weight:800;color:#246638!important;}
+#shipment_cost-form .ecm-free {font-size:15px!important;}
+#shipment_cost-form .product-vip__shipment-result-item-image-wrapper {width:40px!important;height:40px!important;min-width:40px;display:flex;align-items:center;justify-content:center;background:#edf5ee!important;}
+#shipment_cost-form [data-ecm-kind] .product-vip__shipment-result-item-image {display:none;}
+#shipment_cost-form [data-ecm-kind] .product-vip__shipment-result-item-image-wrapper::after {content:'';width:23px;height:23px;background:#246638;mask:var(--ecm-icon) center/contain no-repeat;-webkit-mask:var(--ecm-icon) center/contain no-repeat;}
+#shipment_cost-form [data-ecm-kind="truck"] { --ecm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%205h12v12H3z%20M15%209h4l3%204v4h-7%20M7%2017v2%20M18%2017v2%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2219%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2219%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E"); }
+#shipment_cost-form [data-ecm-kind="store"] { --ecm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2010l2-6h14l2%206%20M4%2010v11h16V10%20M3%2010h18%20M9%2021v-7h6v7%22%2F%3E%3C%2Fsvg%3E"); }
+#shipment_cost-form [data-ecm-kind="calendar"] { --ecm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M7%203v4%20M17%203v4%20M3%2010h18%20M8%2015h2%20M14%2015h2%22%2F%3E%3C%2Fsvg%3E"); }
+#shipment_cost-form [data-ecm-kind="chat"] { --ecm-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%2011a8%208%200%200%201-8%208H8l-5%203%201-6a8%208%200%201%201%2017-5z%20M8%2011h8%22%2F%3E%3C%2Fsvg%3E"); }
+@media(max-width:480px){#shipment_cost-form{padding:10px;}#shipment_cost-form .product-vip__shipment-result-item-info-description{line-height:1.4;}#shipment_cost-form .product-vip__shipment-result-item-image-wrapper{width:34px!important;height:34px!important;min-width:34px;}}

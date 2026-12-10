@@ -1,87 +1,31 @@
-/* ECM Analytics Ecommerce 1.0 — piloto, modo local por defecto */
-(function () {
-  'use strict';
-  if (window.ECMAnalytics) return;
-  const config = Object.assign({send:false, debug:true}, window.ECMAnalyticsConfig);
-  const seen = new Set();
-  const meta = k => document.querySelector('meta[property="'+k+'"]')?.content;
-  const form = () => document.querySelector('#add_to_cart-form');
-  const field = n => form()?.elements.namedItem(n)?.value;
-  const consent = () => {
-    let state;
-    for (const entry of window.dataLayer || []) {
-      if (entry?.[0] === 'consent' && ['default','update'].includes(entry[1]) && entry[2]?.analytics_storage) state = entry[2].analytics_storage;
-    }
-    return state === 'granted';
-  };
-  const emit = (name, params={}, key) => {
-    if (key && seen.has(key)) return;
-    if (config.send && (!consent() || typeof window.gtag !== 'function')) return;
-    if (key) seen.add(key);
-    if (config.debug) console.info('[ECM Analytics]', name, params);
-    if (config.send) window.gtag('event',name,{...params,send_to:'G-M0CNSNRX4N',...(config.debug?{debug_mode:true}:{})});
-  };
-  const item = (p,q) => ({item_id:String(p.id),item_name:String(p.nombre),price:Number(p.precio_unitario),quantity:q,...(p.sku?{item_variant:String(p.sku)}:{})});
-  const valid = p => p?.id && p.nombre && Number.isFinite(Number(p.precio_unitario)) && Number(p.precio_unitario)>=0;
-  const commerce = items => ({currency:'ARS',value:items.reduce((s,p)=>s+p.price*p.quantity,0),items});
-  const productView = () => {
-    const id=field('product'), name=document.querySelector('h1')?.innerText.trim(), price=meta('product:price:amount');
-    if(id && name && price && Number.isFinite(Number(price))) emit('view_item',commerce([{item_id:String(id),item_name:name,price:Number(price),quantity:1}]),'view:'+id);
-  };
-  let pending = null;
-  document.addEventListener('submit', e => {
-    if(e.target.id==='add_to_cart-form') pending={stock:field('stock'),id:field('product'),qty:Number(field('quantity')),time:Date.now()};
-    if(e.target.querySelector('#step-2') && location.pathname==='/checkout') emit('checkout_submit');
-  },true);
-  let hooked=false;
-  function hookCart(){
-    if(hooked || !window.jQuery) return;
-    hooked=true;
-    window.jQuery(document).on('ajaxComplete.ecmAnalytics',function(e,xhr,settings){
-      try {
-        if(new URL(settings.url,location.href).pathname!=='/v4/cart/add') return;
-        const r=xhr.responseJSON, attempt=pending; pending=null;
-        if(xhr.status!==200 || r?.message?.code!==0 || !attempt || Date.now()-attempt.time>30000) return;
-        const p=r.data?.productos?.[attempt.stock];
-        if(!valid(p) || String(p.id)!==String(attempt.id) || !Number.isInteger(attempt.qty) || attempt.qty<1 || Number(p.cantidad)<attempt.qty) return;
-        emit('add_to_cart',commerce([item(p,attempt.qty)]));
-      } catch(err){if(config.debug) console.warn('[ECM Analytics] carrito',err.message);}
-    });
-  }
-  let lastPayment=null, lastShipping=null;
-  function checkout(){
-    if(location.pathname!=='/checkout') return;
-    emit('checkout_page_view',{},'checkout-page');
-    const tab=document.querySelector('.checkout__tab.uk-active')?.innerText || '';
-    if(!/PAGO/i.test(tab)) return;
-    emit('checkout_payment_step',{},'payment-step');
-    const p=document.querySelector('[name="payment_option_radio"]:checked');
-    if(p && /^\d+$/.test(p.value) && p.value!==lastPayment){
-      emit('payment_option_selected',{payment_option_id:p.value}); lastPayment=p.value;
-    }
-  }
-  const originalFetch=window.fetch;
-  let wrapped;
-  if(typeof originalFetch==='function'){
-    wrapped=function(...args){
-      const result=originalFetch.apply(this,args);
-      result.then(response=>{
-        try{
-          const u=new URL(response.url,location.href);
-          if(u.origin!==location.origin || u.pathname!=='/v4/cart/change-shipment-option' || !response.ok) return;
-          const b=args[1]?.body; let option;
-          if(b instanceof FormData || b instanceof URLSearchParams) option=b.get('shipment_option');
-          else if(typeof b==='string'){try{option=JSON.parse(b).shipment_option;}catch{option=new URLSearchParams(b).get('shipment_option');}}
-          if(!/^\d+$/.test(String(option))) return;
-          response.clone().json().then(r=>{if(r?.message?.code===0 && String(option)!==lastShipping){emit('shipping_option_selected',{shipment_option_id:String(option)});lastShipping=String(option);}}).catch(()=>{});
-        }catch{}
-      },()=>{});
-      return result;
-    };
-    window.fetch=wrapped;
-  }
-  const tick=()=>{hookCart();productView();checkout();};
-  const timer=setInterval(tick,1000); tick();
-  window.ECMAnalytics={version:'1.0-pilot',config,stop(){clearInterval(timer);if(window.fetch===wrapped)window.fetch=originalFetch;window.jQuery?.(document).off('.ecmAnalytics');config.send=false;config.debug=false;}};
-  console.info('[ECM Analytics] piloto activo; envío:',config.send);
+/* ECM Analytics Ecommerce 1.1 — piloto */
+(function(){
+'use strict';
+if(window.ECMAnalytics)return;
+const config=Object.assign({send:false,debug:true},window.ECMAnalyticsConfig);
+const seen=new Set(), storage='ecm_cart_v11', testKey='ecm_debug_v11';
+let cart=[], pending=null, lastPayment=null,lastShipping=null,hooked=false,stopped=false;
+const test=()=>{try{return sessionStorage.getItem(testKey)==='1';}catch{return false;}};
+const consent=()=>{let state;for(const e of window.dataLayer||[])if(e?.[0]==='consent'&&['default','update'].includes(e[1])&&['granted','denied'].includes(e[2]?.analytics_storage))state=e[2].analytics_storage;return state==='granted';};
+const emit=(name,params={},key)=>{if(stopped||(key&&seen.has(key)))return false;const sending=config.send||test();if(sending&&(!consent()||typeof window.gtag!=='function')){if(config.debug)console.info('[ECM Analytics] bloqueado',name);return false;}if(key)seen.add(key);if(config.debug)console.info('[ECM Analytics]',name,params);if(sending)window.gtag('event',name,{...params,send_to:'G-M0CNSNRX4N',...(test()?{debug_mode:true}:{})});return true;};
+const meta=k=>document.querySelector('meta[property="'+k+'"]')?.content;
+const field=n=>document.querySelector('#add_to_cart-form')?.elements.namedItem(n)?.value;
+const valid=p=>p?.id&&p.nombre&&p.precio_unitario!=null&&Number.isFinite(Number(p.precio_unitario))&&Number(p.precio_unitario)>=0;
+const item=(p,q)=>({item_id:String(p.id),item_name:String(p.nombre),price:Number(p.precio_unitario),quantity:q,...(p.sku?{item_variant:String(p.sku)}:{})});
+const commerce=items=>({currency:'ARS',value:items.reduce((s,p)=>s+p.price*p.quantity,0),items});
+function clearCart(){cart=[];try{sessionStorage.removeItem(storage);}catch{}}
+function saveCart(products){if(!consent()||!products||typeof products!=='object')return;cart=Object.values(products).filter(p=>valid(p)&&Number.isInteger(Number(p.cantidad))&&Number(p.cantidad)>0).map(p=>item(p,Number(p.cantidad)));try{sessionStorage.setItem(storage,JSON.stringify({items:cart,time:Date.now()}));}catch{}}
+function restore(){if(!consent())return;try{const s=JSON.parse(sessionStorage.getItem(storage));if(s&&Date.now()-s.time<1800000&&Array.isArray(s.items))cart=s.items;}catch{}}
+restore();
+function productView(){const id=field('product'),name=document.querySelector('h1')?.innerText.trim(),price=meta('product:price:amount');if(id&&name&&price&&Number.isFinite(Number(price)))emit('view_item',commerce([{item_id:String(id),item_name:name,price:Number(price),quantity:1}]),'view:'+id);}
+function submit(e){if(e.target.id==='add_to_cart-form')pending={stock:field('stock'),id:field('product'),qty:Number(field('quantity')),time:Date.now()};if(location.pathname==='/checkout'&&e.target.querySelector('#step-2'))emit('checkout_submit',{},'submit:'+Math.floor(Date.now()/2000));}
+document.addEventListener('submit',submit,true);
+function click(e){const a=e.target.closest?.('a[href]');if(a){try{const u=new URL(a.href);if(['wa.me','api.whatsapp.com','web.whatsapp.com'].includes(u.hostname)||u.protocol==='whatsapp:')emit('whatsapp_click');}catch{}}if(location.pathname==='/checkout'&&e.target.closest?.('#step-2'))emit('checkout_submit',{},'submit:'+Math.floor(Date.now()/2000));}
+document.addEventListener('click',click,true);
+function hookCart(){if(hooked||!window.jQuery)return;hooked=true;window.jQuery(document).on('ajaxComplete.ecmAnalytics',function(e,xhr,settings){try{if(new URL(settings.url,location.href).pathname!=='/v4/cart/add')return;const r=xhr.responseJSON,a=pending;pending=null;if(xhr.status!==200||r?.message?.code!==0)return;saveCart(r.data?.productos);if(!a||Date.now()-a.time>30000)return;const p=r.data?.productos?.[a.stock];if(valid(p)&&String(p.id)===String(a.id)&&Number.isInteger(a.qty)&&a.qty>0&&Number(p.cantidad)>=a.qty)emit('add_to_cart',commerce([item(p,a.qty)]));}catch{}});}
+function checkout(){if(location.pathname!=='/checkout')return;emit('checkout_page_view',{},'checkout-page');if(cart.length)emit('begin_checkout',commerce(cart),'begin');const tab=document.querySelector('.checkout__tab.uk-active')?.innerText||'';if(!/PAGO/i.test(tab))return;emit('checkout_payment_step',{},'payment-step');const p=document.querySelector('[name="payment_option_radio"]:checked');if(p&&/^\d+$/.test(p.value)&&p.value!==lastPayment){if(emit('payment_option_selected',{payment_option_id:p.value}))lastPayment=p.value;}if(p&&/^\d+$/.test(p.value)&&cart.length)emit('add_payment_info',{...commerce(cart),payment_type:'option_'+p.value},'payment:'+p.value);}
+const originalFetch=window.fetch;let wrapped;
+if(typeof originalFetch==='function'){wrapped=function(...args){const result=originalFetch.apply(this,args);result.then(response=>{try{const u=new URL(response.url,location.href);if(u.origin!==location.origin||u.pathname!=='/v4/cart/change-shipment-option'||!response.ok)return;const b=args[1]?.body;let option;if(b instanceof FormData||b instanceof URLSearchParams)option=b.get('shipment_option');else if(typeof b==='string'){try{option=JSON.parse(b).shipment_option;}catch{option=new URLSearchParams(b).get('shipment_option');}}if(!/^\d+$/.test(String(option)))return;response.clone().json().then(r=>{if(r?.message?.code!==0||String(option)===lastShipping)return;const id=String(option);if(!emit('shipping_option_selected',{shipment_option_id:id}))return;lastShipping=id;if(cart.length)emit('add_shipping_info',{...commerce(cart),shipping_tier:'option_'+id});}).catch(()=>{});}catch{}},()=>{});return result;};window.fetch=wrapped;}
+const tick=()=>{if(!consent())clearCart();hookCart();productView();checkout();};const timer=setInterval(tick,1000);
+window.ECMAnalytics={version:'1.1-pilot',config,status:()=>({version:'1.1-pilot',test:test(),send:config.send,consent:consent(),cartItems:cart.length}),enableTest(){if(!consent()){console.warn('Primero aceptá Analytics');return;}sessionStorage.setItem(testKey,'1');location.reload();},disableTest(){sessionStorage.removeItem(testKey);location.reload();},stop(){stopped=true;clearInterval(timer);document.removeEventListener('submit',submit,true);document.removeEventListener('click',click,true);if(window.fetch===wrapped)window.fetch=originalFetch;window.jQuery?.(document).off('.ecmAnalytics');}};tick();console.info('[ECM Analytics] 1.1 piloto',window.ECMAnalytics.status());
 })();
